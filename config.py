@@ -13,11 +13,7 @@ class Settings:
     api_key: str | None = os.getenv("api_key")
     azure_endpoint: str | None = os.getenv("azure_endpoint")
     azure_key: str | None = os.getenv("azure_key")
-    dbname: str | None = os.getenv("dbname")
-    db_user: str | None = os.getenv("user")
-    db_password: str | None = os.getenv("password")
-    db_host: str | None = os.getenv("host")
-    db_port: str | None = os.getenv("port")
+    database_url: str | None = os.getenv("DATABASE_URL")
     ocr_poll_timeout_seconds: int = int(os.getenv("OCR_POLL_TIMEOUT_SECONDS", "30"))
     ocr_request_timeout_seconds: int = int(os.getenv("OCR_REQUEST_TIMEOUT_SECONDS", "10"))
     max_upload_bytes: int = int(os.getenv("MAX_UPLOAD_BYTES", str(10 * 1024 * 1024)))
@@ -32,18 +28,10 @@ class Settings:
             raise RuntimeError("Azure OCR configuration is incomplete")
         return self.azure_endpoint.rstrip("/"), self.azure_key
 
-    def require_database(self) -> dict[str, str | None]:
-        values = {
-            "dbname": self.dbname,
-            "user": self.db_user,
-            "password": self.db_password,
-            "host": self.db_host,
-            "port": self.db_port,
-        }
-        missing = [key for key, value in values.items() if not value]
-        if missing:
-            raise RuntimeError(f"Database configuration is incomplete: {', '.join(missing)}")
-        return values
+    def require_database_url(self) -> str:
+        if not self.database_url:
+            raise RuntimeError("DATABASE_URL is not configured")
+        return self.database_url
 
 
 settings = Settings()

@@ -365,13 +365,11 @@ In **Configuration → Application settings**, add these settings. The names mus
 | `api_key` | A long, random API key for calling this API |
 | `azure_endpoint` | Azure Vision endpoint URL |
 | `azure_key` | Azure Vision key |
-| `dbname` | PostgreSQL database name |
-| `user` | PostgreSQL username |
-| `password` | PostgreSQL password |
-| `host` | PostgreSQL hostname |
-| `port` | PostgreSQL port (usually `5432`) |
+| `DATABASE_URL` | Supabase PostgreSQL connection string, including the database password |
 
-Use the App Service application settings for credentials; do not commit `.env` to GitHub. Ensure the PostgreSQL server accepts connections from the web app and that the `transactions_live` table exists before sending receipt uploads.
+Use the App Service application settings for credentials; do not commit `.env` to GitHub. For Supabase, open your project, select **Connect**, choose **Session pooler**, copy its connection string, replace `[YOUR-DATABASE-PASSWORD]` with the URL-encoded database password, and store the result as `DATABASE_URL`. Session pooler is reachable from IPv4-only hosts such as many managed app environments. The application requires TLS and will connect with `sslmode=require`.
+
+The existing `transactions_live` table must be created in the Supabase database before sending receipt uploads.
 
 ## Connect the GitHub branch
 
