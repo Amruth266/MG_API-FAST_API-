@@ -1,9 +1,6 @@
-name: Deploy FastAPI to Azure App Service
+name: Legacy Azure App Service deploy (manual only)
 
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
 
 permissions:
