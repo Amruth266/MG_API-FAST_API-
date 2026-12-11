@@ -365,13 +365,23 @@ In **Configuration → Application settings**, add these settings. The names mus
 | `api_key` | A long, random API key for calling this API |
 | `azure_endpoint` | Azure Vision endpoint URL |
 | `azure_key` | Azure Vision key |
-| `dbname` | PostgreSQL database name |
+| `DATABASE_URL` | PostgreSQL connection string, when set it takes precedence over the individual settings below |
+| `dbname` | PostgreSQL database name when using individual connection settings |
 | `user` | PostgreSQL username |
 | `password` | PostgreSQL password |
 | `host` | PostgreSQL hostname |
 | `port` | PostgreSQL port (usually `5432`) |
+| `TRANSACTIONS_TABLE` | Table used for receipt inserts; defaults to `transactions_live` |
 
 Use the App Service application settings for credentials; do not commit `.env` to GitHub. Ensure the PostgreSQL server accepts connections from the web app and that the `transactions_live` table exists before sending receipt uploads.
+
+## Development environment
+
+Use a separate development App Service and development database with development-only credentials. In the development App Service's **Configuration → Application settings**, set the same required credentials using development values and set `TRANSACTIONS_TABLE` to `transactions_dev`. Create that table with the same columns and types as `transactions_live` before testing receipt uploads. Keep the production App Service's `TRANSACTIONS_TABLE` set to `transactions_live` (or leave it unset, which uses that default).
+
+The `dev` branch deploys through the `development` GitHub Actions environment. Configure that environment with its own `DEV_AZURE_WEBAPP_NAME` variable and `DEV_AZURE_WEBAPP_PUBLISH_PROFILE` secret, pointing to the development App Service. The existing `main` workflow remains the production deployment.
+
+For local development, use `.env.dev.example` as a template for the Git-ignored `.env`. Set `DATABASE_URL` to the development PostgreSQL connection string from the Supabase **Connect** panel and `TRANSACTIONS_TABLE=public.transactions_dev`. If the direct connection requires IPv6 and your network only has IPv4, use the Session pooler URI. Require TLS in the development connection string, for example by adding `?sslmode=require` if it has no query parameters. Restart the local API after changing these settings.
 
 ## Connect the GitHub branch
 
