@@ -657,7 +657,6 @@ backend/
     integrations/         # apple_shortcuts, supabase, azure
   migrations/            # version-controlled database changes
   tests/                 # unit, integration, regression
-  .env.example
 ```
 
 Keep existing OCR/ingestion endpoints compatible. Add new versioned APIs for business CRUD, aliases, assignments, engagements, transaction filtering/context review, categories, events, attendance, documents and audit. Suggested future endpoints (not existing guarantees):
@@ -690,9 +689,9 @@ The local launcher binds to the PC's configured Wi-Fi address on port 8000. To u
 
 For a PowerShell foreground session with the development settings in `.env`, run `python -m uvicorn azure_app:app --host 127.0.0.1 --port 8000` from the repository root. Substitute the current Wi-Fi address for `127.0.0.1` when testing from an iPhone. Direct execution of `.local-dev/run.py` requires the repository root on Python's import path and redirects output to `.local-dev/api.log`.
 
-FastAPI requires a PostgreSQL connection string through `DATABASE_URL`. The upstream connection enforces TLS and uses a ten-second connection timeout. The local dev example targets `public.transactions_dev`. Read-only inspection found that the existing Supabase dev table shares a project with the production ledger. Use an isolated dev database by default. A shared-project connection requires an explicit decision and a login restricted to the dev table.
+FastAPI requires a PostgreSQL connection string through `DATABASE_URL`. The upstream connection enforces TLS and uses a ten-second connection timeout. Set `TRANSACTIONS_TABLE=public.transactions_dev` in the local `.env`. Read-only inspection found that the existing Supabase dev table shares a project with the production ledger. Use an isolated dev database by default. A shared-project connection requires an explicit decision and a login restricted to the dev table.
 
-Percent-encode reserved characters in the password portion of `DATABASE_URL`, including `@` as `%40`. Keep the `@` before the hostname as the delimiter and require TLS for hosted development connections. The example file contains placeholders for development credentials.
+Percent-encode reserved characters in the password portion of `DATABASE_URL`, including `@` as `%40`. Keep the `@` before the hostname as the delimiter and require TLS for hosted development connections.
 
 Set `TRANSACTIONS_TABLE=public.transactions_live` in the production Azure App Service environment. The setting selects the insert table within the already configured database. The production database connection must reach the database containing that table, and its role must be able to insert into it.
 
@@ -987,3 +986,9 @@ Copy this template for each task or coherent set of changes. Use `None` or `Not 
 - **Changes:** Carried over `.gitignore`, `.env.dev.example`, the development deployment workflow, `AGENTS.md`, and the receipt insert routing in `routes.py`. Applied the table selector to upstream's `config.py` and documented development setup in `README.md` and Section 12 of `context.md`.
 - **Database and API impact:** The upstream database connection and receipt API contract are preserved. This review does not perform a deployment, migration or production write.
 - **Validation:** Checked the upstream TLS and timeout arguments, table validation, workflow YAML, request authentication, and a synthetic receipt insert into a temporary local PostgreSQL table with OCR mocked. Confirmed the production workflows and `db.py` match upstream.
+
+### 2026-12-11 — Remove the environment template from upstream PR #2
+
+- **Changes:** Removed `.env.dev.example`, the development environment template. Updated `README.md` and Sections 11, 12 and 19 of `context.md` to document local configuration through the ignored `.env`.
+- **Database and API impact:** Documentation and template removal only. Runtime settings, database behavior, and deployment workflows are unaffected.
+- **Validation:** Checked the PR diff for template paths and the current setup instructions for stale references. Application tests were outside this documentation-only change.

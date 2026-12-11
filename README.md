@@ -378,7 +378,7 @@ Use a separate development App Service and a development database with developme
 
 The `dev` branch deploys through the `development` GitHub Actions environment. Configure that environment with `DEV_AZURE_WEBAPP_NAME` and `DEV_AZURE_WEBAPP_PUBLISH_PROFILE` for the development App Service.
 
-For local development, copy `.env.dev.example` to the Git-ignored `.env`, fill in the development values and use a PostgreSQL server that accepts TLS. Restart the local API after changing `.env`.
+For local development, set `api_key`, `azure_endpoint`, `azure_key`, `DATABASE_URL`, and `TRANSACTIONS_TABLE=public.transactions_dev` in the Git-ignored `.env`. Use a development PostgreSQL server that accepts TLS. Restart the local API after changing `.env`.
 
 ## Connect the GitHub branch
 
